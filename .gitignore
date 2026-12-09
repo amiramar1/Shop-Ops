@@ -40,3 +40,9 @@ screenshots
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan*
+*.tfvars
+crash.log
