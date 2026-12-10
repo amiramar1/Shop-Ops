@@ -15,6 +15,11 @@ pipeline {
             }
         }
 
+        stage('Install Dependencies') {
+            steps {
+                sh 'yarn install --immutable'
+            }
+        }
         stage('Get AWS Account') {
             steps {
                 script {
@@ -41,6 +46,10 @@ pipeline {
                           -t "$ECR_REGISTRY/$ECR_PREFIX/$service:$BUILD_NUMBER" \
                           "./src/$service"
                     done
+
+                    yarn nx run-many -t container \
+                      --projects=tag:service \
+                      --tags "${ECR_REGISTRY}/${ECR_PREFIX}/{projectName}:${BUILD_NUMBER}"
                 '''
             }
         }
@@ -55,6 +64,11 @@ pipeline {
                           --severity HIGH,CRITICAL \
                           --exit-code 1 \
                           "$ECR_REGISTRY/$ECR_PREFIX/$service:$BUILD_NUMBER"
+                    for service in ui catalog cart orders checkout; do
+                        trivy image \
+                          --severity HIGH,CRITICAL \
+                          --exit-code 1 \
+                          "${ECR_REGISTRY}/${ECR_PREFIX}/${service}:${BUILD_NUMBER}"
                     done
                 '''
             }
@@ -71,6 +85,12 @@ pipeline {
                     for service in $SERVICES; do
                         docker push \
                           "$ECR_REGISTRY/$ECR_PREFIX/$service:$BUILD_NUMBER"
+                    aws ecr get-login-password --region "$AWS_REGION" |
+                      docker login --username AWS --password-stdin "$ECR_REGISTRY"
+
+                    for service in ui catalog cart orders checkout; do
+                        docker push \
+                          "${ECR_REGISTRY}/${ECR_PREFIX}/${service}:${BUILD_NUMBER}"
                     done
                 '''
             }
