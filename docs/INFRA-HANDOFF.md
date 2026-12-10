@@ -9,3 +9,4 @@
 - DynamoDB: state lock table shopops-terraform-locks; cart table shopops-carts (key id, index idx_global_customerId, see terraform/dynamodb.tf). The shopops-incidents table is not created yet (Step 6).
 - IAM: LabRole only, no static AWS keys anywhere in the repo
 - App deployment: k8s/deploy-retail.ps1 installs the five Helm charts into namespace retail (ui is exposed by a LoadBalancer; carts uses the real DynamoDB table).
+- App deployment: k8s/deploy-retail.ps1 installs the five Helm charts into namespace retail (ui is exposed by a LoadBalancer; carts uses the real DynamoDB table).
