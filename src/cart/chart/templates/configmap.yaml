@@ -7,6 +7,7 @@ data:
   RETAIL_CART_PERSISTENCE_PROVIDER: {{ .Values.app.persistence.provider }}
   {{- if (eq "dynamodb" .Values.app.persistence.provider) }}
   RETAIL_CART_PERSISTENCE_DYNAMODB_TABLE_NAME: {{ .Values.app.persistence.dynamodb.tableName }}
+  AWS_REGION: {{ .Values.app.persistence.dynamodb.region | quote }}
   {{- if .Values.dynamodb.create }}
   RETAIL_CART_PERSISTENCE_DYNAMODB_CREATE_TABLE: "true"
   AWS_ACCESS_KEY_ID: key

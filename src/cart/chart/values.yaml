@@ -78,6 +78,7 @@ app:
     dynamodb:
       tableName: Items
       createTable: false
+      region: us-east-1
 
 dynamodb:
   create: false
