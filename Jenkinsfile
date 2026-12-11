@@ -47,6 +47,9 @@ pipeline {
         stage('Trivy Security Scan') {
             steps {
                 sh '''
+                    export TMPDIR=/var/lib/jenkins/tmp
+                    mkdir -p "$TMPDIR"
+
                     for service in ui catalog cart orders checkout; do
                         trivy image \
                           --severity HIGH,CRITICAL \
