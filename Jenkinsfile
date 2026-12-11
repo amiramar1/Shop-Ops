@@ -73,6 +73,44 @@ pipeline {
                 '''
             }
         }
+
+        stage('Deploy to EKS') {
+            steps {
+                sh '''
+                    set -e
+
+                    helm upgrade ui src/ui/chart \
+                      -n retail \
+                      --reuse-values \
+                      --set image.repository="${ECR_REGISTRY}/${ECR_PREFIX}/ui" \
+                      --set-string image.tag="${BUILD_NUMBER}"
+
+                    helm upgrade catalog src/catalog/chart \
+                      -n retail \
+                      --reuse-values \
+                      --set image.repository="${ECR_REGISTRY}/${ECR_PREFIX}/catalog" \
+                      --set-string image.tag="${BUILD_NUMBER}"
+
+                    helm upgrade carts src/cart/chart \
+                      -n retail \
+                      --reuse-values \
+                      --set image.repository="${ECR_REGISTRY}/${ECR_PREFIX}/cart" \
+                      --set-string image.tag="${BUILD_NUMBER}"
+
+                    helm upgrade orders src/orders/chart \
+                      -n retail \
+                      --reuse-values \
+                      --set image.repository="${ECR_REGISTRY}/${ECR_PREFIX}/orders" \
+                      --set-string image.tag="${BUILD_NUMBER}"
+
+                    helm upgrade checkout src/checkout/chart \
+                      -n retail \
+                      --reuse-values \
+                      --set image.repository="${ECR_REGISTRY}/${ECR_PREFIX}/checkout" \
+                      --set-string image.tag="${BUILD_NUMBER}"
+                '''
+            }
+        }
     }
 
     post {
